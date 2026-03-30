@@ -1,5 +1,5 @@
-import CommentItem from './components/CommentItem'
 import {useState} from 'react'
+import CommentItem from './components/CommentItem'
 
 import './App.css'
 
@@ -28,22 +28,41 @@ const initialCommentsList = [
 
 const App = () => {
   const [searchInput, setSearchInput] = useState('')
+  const [name, setName] = useState('')
+  const [commentText, setCommentsText] = useState('')
   const [commentsList, setCommentsList] = useState(initialCommentsList)
 
-  const onChangeSearchInput = event => {
-    setSearchInput(event.target.value)
-  }
+  const onChangeSearchInput = event => setSearchInput(event.target.value)
 
-  const searchResults = commentsList.filter(eachitem =>
-    eachitem.name.includes(searchInput),
-  )
   const deleteComment = uniqueNo => {
-    const filteresComments = commentsList.filter(
-      eachitem => eachitem.uniqueNo != uniqueNo,
+    const filteredComments = commentsList.filter(
+      each => each.uniqueNo !== uniqueNo,
     )
-    setCommentsList(filteresComments)
+    setCommentsList(filteredComments)
   }
 
+  const searchResults = commentsList.filter(eachComment =>
+    eachComment.name.includes(searchInput),
+  )
+
+  const onChangeName = event => {
+    setName(event.target.value)
+  }
+  const onChangeCommnetText = event => {
+    setCommentsText(event.target.value)
+  }
+  const onAddComment = event => {
+    event.preventDefault()
+    const newComment = {
+      uniqueNo: commentsList.length + 1,
+      name,
+      commentText,
+    }
+    console.log(newComment)
+    setCommentsList(prevCommentsList => [...prevCommentsList, newComment])
+    setName('')
+    setCommentsText('')
+  }
   return (
     <div className="main-container">
       <div className="header-container">
@@ -71,11 +90,31 @@ const App = () => {
           <p className="comments-title">Comments</p>
           <input
             type="search"
+            className="search-input"
+            placeholder="Search comments..."
             value={searchInput}
             onChange={onChangeSearchInput}
-            className="search-input"
           />
         </div>
+        <form onSubmit={onAddComment} className="form">
+          <input
+            type="text"
+            className="name-input"
+            placeholder="Your name"
+            onChange={onChangeName}
+            value={name}
+          />
+          <textarea
+            className="comment-text-input"
+            placeholder="Your comment"
+            rows="6"
+            value={commentText}
+            onChange={onChangeCommnetText}
+          />
+          <button type="submit" className="comment-button">
+            Comment
+          </button>
+        </form>
         <ul className="comments-list">
           {searchResults.map(eachComment => (
             <CommentItem
